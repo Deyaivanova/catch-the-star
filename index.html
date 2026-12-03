@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catch the Star</title>
+
+  <style>
+    #play-area {
+      position: relative;
+      height: 300px;
+      border: 1px solid gray;
+    }
+
+    #star {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Catch the Star</h1>
+  <p>Catch the star 10 times in 30 seconds.</p>
+  <p>Score: <span id="score">0</span></p>
+  <p>Time: <span id="time">30</span>s</p>
+
+  <button id="start" type="button">Start</button>
+  <p id="message" aria-live="polite"></p>
+
+  <div id="play-area">
+    <button id="star" type="button" aria-label="Catch the star" disabled>★</button>
+  </div>
+
+  <script>
+    let score = 0;
+    let timeLeft = 30;
+    let timer;
+
+    const star = document.getElementById("star");
+    const scoreText = document.getElementById("score");
+    const timeText = document.getElementById("time");
+    const startButton = document.getElementById("start");
+    const playArea = document.getElementById("play-area");
+    const message = document.getElementById("message");
+
+    function moveStar() {
+      const maxX = Math.max(0, playArea.clientWidth - star.offsetWidth);
+      const maxY = Math.max(0, playArea.clientHeight - star.offsetHeight);
+
+      star.style.left = Math.random() * maxX + "px";
+      star.style.top = Math.random() * maxY + "px";
+    }
+
+    function endGame(won) {
+      clearInterval(timer);
+      star.disabled = true;
+      startButton.disabled = false;
+      startButton.textContent = "Play again";
+      message.textContent = won ? "You win!" : "Time’s up!";
+    }
+
+    startButton.addEventListener("click", () => {
+      score = 0;
+      timeLeft = 30;
+      scoreText.textContent = score;
+      timeText.textContent = timeLeft;
+      message.textContent = "";
+      star.disabled = false;
+      startButton.disabled = true;
+      moveStar();
+
+      timer = setInterval(() => {
+        timeLeft = timeLeft - 1;
+        timeText.textContent = timeLeft;
+
+        if (timeLeft === 0) {
+          endGame(false);
+        }
+      }, 1000);
+    });
+
+    star.addEventListener("click", () => {
+      score = score + 1;
+      scoreText.textContent = score;
+
+      if (score === 10) {
+        endGame(true);
+      } else {
+        moveStar();
+      }
+    });
+  </script>
+</body>
+</html>
+
